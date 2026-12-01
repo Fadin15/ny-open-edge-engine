@@ -1,0 +1,924 @@
+[
+  {
+    "id": "dropTable.Post",
+    "label": "Drop table \"Post\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Post\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Post\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Post\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Post\"",
+        "sql": "DROP TABLE \"public\".\"Post\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Post\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Post\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Post\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.User",
+    "label": "Drop table \"User\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"User\"",
+        "sql": "DROP TABLE \"public\".\"User\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.RiskState",
+    "label": "Create table \"RiskState\"",
+    "summary": "Creates table \"RiskState\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RiskState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RiskState\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RiskState\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RiskState\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"RiskState\"",
+        "sql": "CREATE TABLE \"public\".\"RiskState\" (\n  \"accountId\" int4 NOT NULL,\n  \"currentBalance\" float8 NOT NULL,\n  \"dailyLossLimit\" float8 NOT NULL,\n  \"dailyPnL\" float8 DEFAULT 0 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"isLocked\" bool DEFAULT false NOT NULL,\n  \"maxDrawdown\" float8 NOT NULL,\n  \"startingBalance\" float8 NOT NULL,\n  \"tradingDate\" timestamptz(3) NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RiskState\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"RiskState\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RiskState\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Signal",
+    "label": "Create table \"Signal\"",
+    "summary": "Creates table \"Signal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Signal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Signal\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Signal\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Signal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Signal\"",
+        "sql": "CREATE TABLE \"public\".\"Signal\" (\n  \"accountId\" int4,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"direction\" text NOT NULL,\n  \"entryPrice\" float8,\n  \"id\" SERIAL NOT NULL,\n  \"rejectionReason\" text,\n  \"setup\" text NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"stopLoss\" float8,\n  \"symbol\" text NOT NULL,\n  \"takeProfit\" float8,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Signal\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Signal\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Signal\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Trade",
+    "label": "Create table \"Trade\"",
+    "summary": "Creates table \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Trade\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Trade\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Trade\"",
+        "sql": "CREATE TABLE \"public\".\"Trade\" (\n  \"accountId\" int4 NOT NULL,\n  \"direction\" text NOT NULL,\n  \"entryPrice\" float8 NOT NULL,\n  \"entryTime\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"exitPrice\" float8,\n  \"exitTime\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"pnl\" float8,\n  \"quantity\" float8 NOT NULL,\n  \"status\" text DEFAULT 'OPEN' NOT NULL,\n  \"stopLoss\" float8,\n  \"symbol\" text NOT NULL,\n  \"takeProfit\" float8,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Trade\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Trade\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Trade\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.TradingAccount",
+    "label": "Create table \"TradingAccount\"",
+    "summary": "Creates table \"TradingAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TradingAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TradingAccount\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TradingAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TradingAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TradingAccount\"",
+        "sql": "CREATE TABLE \"public\".\"TradingAccount\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"externalId\" text,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text,\n  \"provider\" text DEFAULT 'MyFundedPerps' NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TradingAccount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"TradingAccount\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TradingAccount\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.RiskState.RiskState_accountId_tradingDate_key",
+    "label": "Add unique constraint on \"RiskState\" (accountId, tradingDate)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RiskState_accountId_tradingDate_key",
+        "table": "RiskState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RiskState_accountId_tradingDate_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RiskState_accountId_tradingDate_key",
+          "public",
+          "\"public\".\"RiskState\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"RiskState_accountId_tradingDate_key\" on \"RiskState\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RiskState_accountId_tradingDate_key\"",
+        "sql": "ALTER TABLE \"public\".\"RiskState\" ADD CONSTRAINT \"RiskState_accountId_tradingDate_key\" UNIQUE (\"accountId\", \"tradingDate\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"RiskState_accountId_tradingDate_key\" exists on (accountId, tradingDate)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "RiskState_accountId_tradingDate_key",
+          "public",
+          "\"public\".\"RiskState\"",
+          "u",
+          "[\"accountId\",\"tradingDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.TradingAccount.TradingAccount_externalId_key",
+    "label": "Add unique constraint on \"TradingAccount\" (externalId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "TradingAccount_externalId_key",
+        "table": "TradingAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TradingAccount_externalId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TradingAccount_externalId_key",
+          "public",
+          "\"public\".\"TradingAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"TradingAccount_externalId_key\" on \"TradingAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"TradingAccount_externalId_key\"",
+        "sql": "ALTER TABLE \"public\".\"TradingAccount\" ADD CONSTRAINT \"TradingAccount_externalId_key\" UNIQUE (\"externalId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"TradingAccount_externalId_key\" exists on (externalId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "TradingAccount_externalId_key",
+          "public",
+          "\"public\".\"TradingAccount\"",
+          "u",
+          "[\"externalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.RiskState.RiskState_accountId_idx_cbfb3085",
+    "label": "Create index \"RiskState_accountId_idx_cbfb3085\" on \"RiskState\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "RiskState_accountId_idx_cbfb3085",
+        "table": "RiskState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"RiskState_accountId_idx_cbfb3085\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RiskState_accountId_idx_cbfb3085\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"RiskState_accountId_idx_cbfb3085\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"RiskState_accountId_idx_cbfb3085\"",
+        "sql": "CREATE INDEX \"RiskState_accountId_idx_cbfb3085\" ON \"public\".\"RiskState\" (\"accountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"RiskState_accountId_idx_cbfb3085\" exists on \"RiskState\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"RiskState_accountId_idx_cbfb3085\"",
+          "i",
+          "I",
+          "\"public\".\"RiskState\"",
+          "btree",
+          "[\"accountId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Signal.Signal_accountId_idx_cbfb3085",
+    "label": "Create index \"Signal_accountId_idx_cbfb3085\" on \"Signal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Signal_accountId_idx_cbfb3085",
+        "table": "Signal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Signal_accountId_idx_cbfb3085\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Signal_accountId_idx_cbfb3085\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Signal_accountId_idx_cbfb3085\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Signal_accountId_idx_cbfb3085\"",
+        "sql": "CREATE INDEX \"Signal_accountId_idx_cbfb3085\" ON \"public\".\"Signal\" (\"accountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Signal_accountId_idx_cbfb3085\" exists on \"Signal\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Signal_accountId_idx_cbfb3085\"",
+          "i",
+          "I",
+          "\"public\".\"Signal\"",
+          "btree",
+          "[\"accountId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Signal.Signal_status_idx_e98638ab",
+    "label": "Create index \"Signal_status_idx_e98638ab\" on \"Signal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Signal_status_idx_e98638ab",
+        "table": "Signal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Signal_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Signal_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Signal_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Signal_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"Signal_status_idx_e98638ab\" ON \"public\".\"Signal\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Signal_status_idx_e98638ab\" exists on \"Signal\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Signal_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"Signal\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Signal.Signal_symbol_createdAt_idx_f77e94af",
+    "label": "Create index \"Signal_symbol_createdAt_idx_f77e94af\" on \"Signal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Signal_symbol_createdAt_idx_f77e94af",
+        "table": "Signal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Signal_symbol_createdAt_idx_f77e94af\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Signal_symbol_createdAt_idx_f77e94af\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Signal_symbol_createdAt_idx_f77e94af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Signal_symbol_createdAt_idx_f77e94af\"",
+        "sql": "CREATE INDEX \"Signal_symbol_createdAt_idx_f77e94af\" ON \"public\".\"Signal\" (\"symbol\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Signal_symbol_createdAt_idx_f77e94af\" exists on \"Signal\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Signal_symbol_createdAt_idx_f77e94af\"",
+          "i",
+          "I",
+          "\"public\".\"Signal\"",
+          "btree",
+          "[\"symbol\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Trade.Trade_accountId_idx_cbfb3085",
+    "label": "Create index \"Trade_accountId_idx_cbfb3085\" on \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Trade_accountId_idx_cbfb3085",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Trade_accountId_idx_cbfb3085\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Trade_accountId_idx_cbfb3085\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Trade_accountId_idx_cbfb3085\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Trade_accountId_idx_cbfb3085\"",
+        "sql": "CREATE INDEX \"Trade_accountId_idx_cbfb3085\" ON \"public\".\"Trade\" (\"accountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Trade_accountId_idx_cbfb3085\" exists on \"Trade\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Trade_accountId_idx_cbfb3085\"",
+          "i",
+          "I",
+          "\"public\".\"Trade\"",
+          "btree",
+          "[\"accountId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Trade.Trade_accountId_status_idx_ed560107",
+    "label": "Create index \"Trade_accountId_status_idx_ed560107\" on \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Trade_accountId_status_idx_ed560107",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Trade_accountId_status_idx_ed560107\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Trade_accountId_status_idx_ed560107\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Trade_accountId_status_idx_ed560107\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Trade_accountId_status_idx_ed560107\"",
+        "sql": "CREATE INDEX \"Trade_accountId_status_idx_ed560107\" ON \"public\".\"Trade\" (\"accountId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Trade_accountId_status_idx_ed560107\" exists on \"Trade\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Trade_accountId_status_idx_ed560107\"",
+          "i",
+          "I",
+          "\"public\".\"Trade\"",
+          "btree",
+          "[\"accountId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Trade.Trade_symbol_entryTime_idx_d8495d2e",
+    "label": "Create index \"Trade_symbol_entryTime_idx_d8495d2e\" on \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Trade_symbol_entryTime_idx_d8495d2e",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Trade_symbol_entryTime_idx_d8495d2e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Trade_symbol_entryTime_idx_d8495d2e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Trade_symbol_entryTime_idx_d8495d2e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Trade_symbol_entryTime_idx_d8495d2e\"",
+        "sql": "CREATE INDEX \"Trade_symbol_entryTime_idx_d8495d2e\" ON \"public\".\"Trade\" (\"symbol\", \"entryTime\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Trade_symbol_entryTime_idx_d8495d2e\" exists on \"Trade\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Trade_symbol_entryTime_idx_d8495d2e\"",
+          "i",
+          "I",
+          "\"public\".\"Trade\"",
+          "btree",
+          "[\"symbol\",\"entryTime\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TradingAccount.TradingAccount_provider_idx_faf3af28",
+    "label": "Create index \"TradingAccount_provider_idx_faf3af28\" on \"TradingAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TradingAccount_provider_idx_faf3af28",
+        "table": "TradingAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TradingAccount_provider_idx_faf3af28\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TradingAccount_provider_idx_faf3af28\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TradingAccount_provider_idx_faf3af28\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TradingAccount_provider_idx_faf3af28\"",
+        "sql": "CREATE INDEX \"TradingAccount_provider_idx_faf3af28\" ON \"public\".\"TradingAccount\" (\"provider\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TradingAccount_provider_idx_faf3af28\" exists on \"TradingAccount\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TradingAccount_provider_idx_faf3af28\"",
+          "i",
+          "I",
+          "\"public\".\"TradingAccount\"",
+          "btree",
+          "[\"provider\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RiskState.RiskState_accountId_fkey",
+    "label": "Add foreign key \"RiskState_accountId_fkey\" on \"RiskState\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RiskState_accountId_fkey",
+        "table": "RiskState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RiskState_accountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RiskState_accountId_fkey",
+          "public",
+          "\"public\".\"RiskState\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"RiskState_accountId_fkey\" on \"RiskState\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RiskState_accountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RiskState\"\nADD CONSTRAINT \"RiskState_accountId_fkey\"\nFOREIGN KEY (\"accountId\")\nREFERENCES \"public\".\"TradingAccount\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RiskState_accountId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "RiskState_accountId_fkey",
+          "public",
+          "\"public\".\"RiskState\"",
+          "f",
+          "[\"accountId\"]",
+          "\"public\".\"TradingAccount\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Signal.Signal_accountId_fkey",
+    "label": "Add foreign key \"Signal_accountId_fkey\" on \"Signal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Signal_accountId_fkey",
+        "table": "Signal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Signal_accountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Signal_accountId_fkey",
+          "public",
+          "\"public\".\"Signal\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Signal_accountId_fkey\" on \"Signal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Signal_accountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Signal\"\nADD CONSTRAINT \"Signal_accountId_fkey\"\nFOREIGN KEY (\"accountId\")\nREFERENCES \"public\".\"TradingAccount\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Signal_accountId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Signal_accountId_fkey",
+          "public",
+          "\"public\".\"Signal\"",
+          "f",
+          "[\"accountId\"]",
+          "\"public\".\"TradingAccount\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Trade.Trade_accountId_fkey",
+    "label": "Add foreign key \"Trade_accountId_fkey\" on \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Trade_accountId_fkey",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Trade_accountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Trade_accountId_fkey",
+          "public",
+          "\"public\".\"Trade\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Trade_accountId_fkey\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Trade_accountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\"\nADD CONSTRAINT \"Trade_accountId_fkey\"\nFOREIGN KEY (\"accountId\")\nREFERENCES \"public\".\"TradingAccount\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Trade_accountId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Trade_accountId_fkey",
+          "public",
+          "\"public\".\"Trade\"",
+          "f",
+          "[\"accountId\"]",
+          "\"public\".\"TradingAccount\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

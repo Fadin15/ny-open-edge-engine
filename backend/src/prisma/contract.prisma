@@ -1,0 +1,72 @@
+// use prisma-8
+
+model TradingAccount {
+  id          Int      @id @default(autoincrement())
+  provider     String   @default("MyFundedPerps")
+  externalId   String?  @unique
+  name         String?
+  status       String   @default("ACTIVE")
+  trades       Trade[]
+  signals      Signal[]
+  riskStates   RiskState[]
+  createdAt    DateTime @default(now()) @onCreate(now())
+
+  @@index([provider])
+}
+
+model Signal {
+  id          Int      @id @default(autoincrement())
+  accountId   Int?
+  symbol      String
+  direction    String
+  setup       String
+  entryPrice  Float?
+  stopLoss    Float?
+  takeProfit  Float?
+  status      String   @default("PENDING")
+  rejectionReason String?
+  createdAt   DateTime @default(now()) @onCreate(now())
+
+  account     TradingAccount? @relation(fields: [accountId], references: [id])
+
+  @@index([status])
+  @@index([symbol, createdAt])
+}
+
+model Trade {
+  id            Int      @id @default(autoincrement())
+  accountId     Int
+  symbol        String
+  direction      String
+  entryPrice    Float
+  exitPrice     Float?
+  quantity      Float
+  stopLoss      Float?
+  takeProfit    Float?
+  pnl           Float?
+  status        String   @default("OPEN")
+  entryTime     DateTime @default(now()) @onCreate(now())
+  exitTime      DateTime?
+
+  account       TradingAccount @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, status])
+  @@index([symbol, entryTime])
+}
+
+model RiskState {
+  id              Int      @id @default(autoincrement())
+  accountId       Int
+  tradingDate     DateTime
+  startingBalance Float
+  currentBalance  Float
+  dailyPnL        Float    @default(0)
+  dailyLossLimit  Float
+  maxDrawdown     Float
+  isLocked        Boolean  @default(false)
+  updatedAt       DateTime @default(now()) @onCreate(now())
+
+  account         TradingAccount @relation(fields: [accountId], references: [id])
+
+  @@unique([accountId, tradingDate])
+}
