@@ -18,6 +18,7 @@ model Signal {
   id          Int      @id @default(autoincrement())
   accountId   Int?
   symbol      String
+  marketId     String?
   direction    String
   setup       String
   entryPrice  Float?
@@ -38,6 +39,11 @@ model Trade {
   id            Int      @id @default(autoincrement())
   accountId     Int
   symbol        String
+  marketId       String?
+  executionMode  String @default("SIMULATION")
+  contractSize   Float?
+  tickSize       Float?
+  sizeStep       Float?
   direction      String
   entryPrice    Float
   exitPrice     Float?
@@ -65,6 +71,7 @@ model RiskState {
   startingBalance Float
   currentBalance  Float
   dailyPnL        Float    @default(0)
+  accountEquityFloor Float?
   dailyLossLimit  Float
   maxDrawdown     Float
   isLocked        Boolean  @default(false)
