@@ -28,6 +28,7 @@ model Signal {
   createdAt   DateTime @default(now()) @onCreate(now())
 
   account     TradingAccount? @relation(fields: [accountId], references: [id])
+  trade       Trade?
 
   @@index([status])
   @@index([symbol, createdAt])
@@ -40,7 +41,9 @@ model Trade {
   direction      String
   entryPrice    Float
   exitPrice     Float?
+  signalId      Int? @unique
   quantity      Float
+  pointValue    Float @default(20)
   stopLoss      Float?
   takeProfit    Float?
   pnl           Float?
@@ -49,6 +52,7 @@ model Trade {
   exitTime      DateTime?
 
   account       TradingAccount @relation(fields: [accountId], references: [id])
+  signal        Signal? @relation(fields: [signalId], references: [id])
 
   @@index([accountId, status])
   @@index([symbol, entryTime])
