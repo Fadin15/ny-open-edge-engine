@@ -9,11 +9,14 @@ import { RiskModule } from './risk/risk.module.js';
 import { TradesModule } from './trades/trades.module.js';
 import { SignalsModule } from './signals/signals.module.js';
 
+import { InstrumentsModule } from './instruments/instruments.module.js';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     MfpModule,
+    InstrumentsModule,
     AccountsModule,
     RiskModule,
     TradesModule,
