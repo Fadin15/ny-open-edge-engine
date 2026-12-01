@@ -1,10 +1,11 @@
+import { PortfolioPreviewController } from './portfolio-preview.controller.js';
 
 import { Module } from '@nestjs/common';
 import { RiskController } from './risk.controller.js';
 import { RiskService } from './risk.service.js';
 
 @Module({
-  controllers: [RiskController],
+  controllers: [RiskController, PortfolioPreviewController],
   providers: [RiskService],
   exports: [RiskService],
 })
