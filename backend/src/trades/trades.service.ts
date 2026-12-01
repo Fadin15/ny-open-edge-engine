@@ -1,99 +1,80 @@
-
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
-
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { RiskService } from '../risk/risk.service.js';
 import { OpenTradeDto } from './dto/open-trade.dto.js';
 import { CloseTradeDto } from './dto/close-trade.dto.js';
+import { getMarketSpec, isValidTick, validateTradePrices, calculatePnl } from '../common/market-specs.js';
+import { getTradingDate } from '../common/trading-date.js';
 
 @Injectable()
 export class TradesService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly riskService: RiskService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async findAll() {
-    return this.prisma.db.orm.public.Trade.where({}).all();
-  }
-
+  async findAll() { return this.prisma.db.orm.public.Trade.where({}).all(); }
   async findByAccount(accountId: number) {
-    return this.prisma.db.orm.public.Trade
-      .where({ accountId })
-      .all();
+    return this.prisma.db.orm.public.Trade.where({ accountId }).all();
   }
 
   async openFromSignal(dto: OpenTradeDto) {
-    const signal = await this.prisma.db.orm.public.Signal
-      .where({ id: dto.signalId })
-      .first();
-
-    if (!signal) throw new NotFoundException('Signal not found');
-
-    if (signal.status !== 'APPROVED') {
-      throw new BadRequestException('Signal is not approved');
-    }
-
-    if (!signal.accountId || signal.entryPrice === null) {
-      throw new BadRequestException('Signal is missing account or entry price');
-    }
-
-    const risk = await this.riskService.checkAccount(signal.accountId);
-
-    if (!risk.approved) {
-      throw new BadRequestException(risk.reason);
-    }
-
-    const trade = await this.prisma.db.orm.public.Trade.create({
-      accountId: signal.accountId,
-      symbol: signal.symbol,
-      direction: signal.direction,
-      entryPrice: signal.entryPrice,
-      quantity: dto.quantity,
-      stopLoss: signal.stopLoss,
-      takeProfit: signal.takeProfit,
-      status: 'OPEN',
-    });
-
-    await this.prisma.db.orm.public.Signal
-      .where({ id: signal.id })
-      .update({ status: 'EXECUTED' });
-
-    return trade;
+    if (!Number.isSafeInteger(dto.quantity) || dto.quantity <= 0)
+      throw new BadRequestException('Quantity must be a positive integer');
+    const result = await this.prisma.db.transaction(async tx => {
+      const orm = tx.orm.public;
+      const signal = await orm.Signal.where({ id: dto.signalId }).first();
+      if (!signal) throw new NotFoundException('Signal not found');
+      if (signal.status !== 'APPROVED' || signal.accountId == null || signal.entryPrice == null || signal.stopLoss == null)
+        throw new BadRequestException('Signal is not executable');
+      const account = await orm.TradingAccount.where({ id: signal.accountId }).first();
+      if (!account || account.status !== 'ACTIVE') throw new BadRequestException('Account is not active');
+      const spec = getMarketSpec(signal.symbol);
+      validateTradePrices(signal.direction, signal.entryPrice, signal.stopLoss, signal.takeProfit);
+      if (![signal.entryPrice, signal.stopLoss, ...(signal.takeProfit == null ? [] : [signal.takeProfit])].every(p => isValidTick(p, spec.tickSize)))
+        throw new BadRequestException('Invalid tick price');
+      const risk = await orm.RiskState.where({ accountId: signal.accountId, tradingDate: getTradingDate() }).first();
+      if (!risk) throw new BadRequestException('Risk state not initialized');
+      const remaining = Math.min(risk.dailyLossLimit + risk.dailyPnL, risk.currentBalance - risk.startingBalance + risk.maxDrawdown);
+      if (risk.isLocked || remaining <= 0) {
+        await orm.RiskState.where({ id: risk.id }).update({ isLocked: true });
+        return { blocked: true as const };
+      }
+      const open = await orm.Trade.where({ accountId: signal.accountId, status: 'OPEN' }).all();
+      let exposure = 0;
+      for (const t of open) {
+        if (t.stopLoss == null) throw new BadRequestException('Existing trade lacks stop loss');
+        exposure += Math.abs(t.entryPrice - t.stopLoss) * t.quantity * t.pointValue;
+      }
+      const proposed = Math.abs(signal.entryPrice - signal.stopLoss) * dto.quantity * spec.pointValue;
+      if (exposure + proposed >= remaining) throw new BadRequestException('Insufficient risk allowance');
+      const trade = await orm.Trade.create({
+        accountId: signal.accountId, signalId: signal.id, symbol: signal.symbol,
+        direction: signal.direction, entryPrice: signal.entryPrice, quantity: dto.quantity,
+        pointValue: spec.pointValue, stopLoss: signal.stopLoss, takeProfit: signal.takeProfit, status: 'OPEN',
+      });
+      await orm.Signal.where({ id: signal.id }).update({ status: 'EXECUTED' });
+      return { blocked: false as const, trade };
+    }, { isolationLevel: 'Serializable' });
+    if (result.blocked) throw new BadRequestException('Risk limit breached');
+    return result.trade;
   }
 
   async close(id: number, dto: CloseTradeDto) {
-    const trade = await this.prisma.db.orm.public.Trade
-      .where({ id })
-      .first();
-
-    if (!trade) throw new NotFoundException('Trade not found');
-
-    if (trade.status !== 'OPEN') {
-      throw new BadRequestException('Trade is already closed');
-    }
-
-    const isLong = trade.direction === 'LONG';
-
-    const pnl = (
-      dto.exitPrice - trade.entryPrice
-    ) * trade.quantity * (isLong ? 1 : -1);
-
-    const closed = await this.prisma.db.orm.public.Trade
-      .where({ id })
-      .update({
-        exitPrice: dto.exitPrice,
-        pnl,
-        status: 'CLOSED',
-        exitTime: new Date(),
+    return this.prisma.db.transaction(async tx => {
+      const orm = tx.orm.public;
+      const trade = await orm.Trade.where({ id }).first();
+      if (!trade) throw new NotFoundException('Trade not found');
+      if (trade.status !== 'OPEN') throw new BadRequestException('Trade is already closed');
+      if (!isValidTick(dto.exitPrice, getMarketSpec(trade.symbol).tickSize))
+        throw new BadRequestException('Invalid exit price');
+      const risk = await orm.RiskState.where({ accountId: trade.accountId, tradingDate: getTradingDate() }).first();
+      if (!risk) throw new BadRequestException('Risk state not initialized');
+      const pnl = calculatePnl(trade.direction, trade.entryPrice, dto.exitPrice, trade.quantity, trade.pointValue);
+      const dailyPnL = risk.dailyPnL + pnl;
+      const currentBalance = risk.currentBalance + pnl;
+      const closed = await orm.Trade.where({ id }).update({ exitPrice: dto.exitPrice, pnl, status: 'CLOSED', exitTime: new Date() });
+      await orm.RiskState.where({ id: risk.id }).update({
+        dailyPnL, currentBalance,
+        isLocked: risk.isLocked || dailyPnL <= -risk.dailyLossLimit || currentBalance <= risk.startingBalance - risk.maxDrawdown,
       });
-
-    await this.riskService.applyRealizedPnl(trade.accountId, pnl);
-
-    return closed;
+      return closed;
+    }, { isolationLevel: 'Serializable' });
   }
 }

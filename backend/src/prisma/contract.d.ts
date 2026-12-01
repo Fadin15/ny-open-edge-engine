@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'1935a8bc51c332dc907e67a04985a0d3dd13ffdb67774893bfc14f670c3c62ba'>;
+  StorageHashBase<'34f9718d5ddba0caa7b51290e885264aff7df727aee25d470d299d603dc38619'>;
 export type ExecutionHash =
   ExecutionHashBase<'8687fe217d6a1c98dcda03b786b9a6a5605e59b600f082c6ef70ade14de7aa60'>;
 export type ProfileHash =
@@ -331,7 +331,8 @@ export namespace Models {
     symbol: FieldOutputTypes['public']['Signal']['symbol'];
     takeProfit: FieldOutputTypes['public']['Signal']['takeProfit'];
     account: public_TradingAccount | null;
-    readonly [RelationKeys]?: 'account';
+    trade: public_Trade | null;
+    readonly [RelationKeys]?: 'account' | 'trade';
   };
   export type public_Trade = {
     accountId: FieldOutputTypes['public']['Trade']['accountId'];
@@ -342,13 +343,16 @@ export namespace Models {
     exitTime: FieldOutputTypes['public']['Trade']['exitTime'];
     id: FieldOutputTypes['public']['Trade']['id'];
     pnl: FieldOutputTypes['public']['Trade']['pnl'];
+    pointValue: FieldOutputTypes['public']['Trade']['pointValue'];
     quantity: FieldOutputTypes['public']['Trade']['quantity'];
+    signalId: FieldOutputTypes['public']['Trade']['signalId'];
     status: FieldOutputTypes['public']['Trade']['status'];
     stopLoss: FieldOutputTypes['public']['Trade']['stopLoss'];
     symbol: FieldOutputTypes['public']['Trade']['symbol'];
     takeProfit: FieldOutputTypes['public']['Trade']['takeProfit'];
     account: public_TradingAccount;
-    readonly [RelationKeys]?: 'account';
+    signal: public_Signal | null;
+    readonly [RelationKeys]?: 'account' | 'signal';
   };
   export type public_TradingAccount = {
     createdAt: FieldOutputTypes['public']['TradingAccount']['createdAt'];
@@ -667,10 +671,26 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly pointValue: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 20>;
+                  };
+                  readonly many: false;
+                };
                 readonly quantity: {
                   readonly dataType: 'pg/float8';
                   readonly codecId: 'pg/float8@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly signalId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly status: {
@@ -703,7 +723,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['signalId'] }];
               indexes: readonly [
                 {
                   readonly name: 'Trade_accountId_idx_cbfb3085';
@@ -734,6 +754,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'TradingAccount';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Trade';
+                    readonly columns: readonly ['signalId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Signal';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -973,6 +1005,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly trade: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Trade';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['signalId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Signal';
@@ -1034,9 +1078,17 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
+              readonly pointValue: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
               readonly quantity: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly signalId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -1068,6 +1120,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly signal: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Signal';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['signalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Trade';
@@ -1081,7 +1145,9 @@ type ContractBase = Omit<
                 readonly exitTime: { readonly column: 'exitTime' };
                 readonly id: { readonly column: 'id' };
                 readonly pnl: { readonly column: 'pnl' };
+                readonly pointValue: { readonly column: 'pointValue' };
                 readonly quantity: { readonly column: 'quantity' };
+                readonly signalId: { readonly column: 'signalId' };
                 readonly status: { readonly column: 'status' };
                 readonly stopLoss: { readonly column: 'stopLoss' };
                 readonly symbol: { readonly column: 'symbol' };

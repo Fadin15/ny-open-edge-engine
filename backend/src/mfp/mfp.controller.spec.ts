@@ -1,3 +1,4 @@
+﻿import { MfpService } from './mfp.service.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MfpController } from './mfp.controller';
 
@@ -7,6 +8,7 @@ describe('MfpController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [MfpController],
+      providers: [{ provide: MfpService, useValue: {} },],
     }).compile();
 
     controller = module.get<MfpController>(MfpController);
@@ -16,3 +18,4 @@ describe('MfpController', () => {
     expect(controller).toBeDefined();
   });
 });
+

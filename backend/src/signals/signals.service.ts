@@ -5,6 +5,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 
+import { getMarketSpec, isValidTick, validateTradePrices } from '../common/market-specs.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RiskService } from '../risk/risk.service.js';
 import { CreateSignalDto } from './dto/create-signal.dto.js';
@@ -27,9 +28,16 @@ export class SignalsService {
       throw new BadRequestException('Account is not active');
     }
 
+    const spec = getMarketSpec(dto.symbol);
+    if (dto.entryPrice == null || dto.stopLoss == null)
+      throw new BadRequestException('Entry and stop loss are required');
+    validateTradePrices(dto.direction, dto.entryPrice, dto.stopLoss, dto.takeProfit ?? null);
+    if (![dto.entryPrice, dto.stopLoss, ...(dto.takeProfit == null ? [] : [dto.takeProfit])].every(p => isValidTick(p, spec.tickSize)))
+      throw new BadRequestException('Invalid tick price');
+
     return this.prisma.db.orm.public.Signal.create({
       accountId: dto.accountId,
-      symbol: dto.symbol,
+      symbol: dto.symbol.toUpperCase(),
       direction: dto.direction,
       setup: dto.setup,
       entryPrice: dto.entryPrice ?? null,

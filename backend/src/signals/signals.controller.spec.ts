@@ -1,3 +1,4 @@
+﻿import { SignalsService } from './signals.service.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SignalsController } from './signals.controller.js';
 
@@ -7,6 +8,7 @@ describe('SignalsController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [SignalsController],
+      providers: [{ provide: SignalsService, useValue: {} },],
     }).compile();
 
     controller = module.get<SignalsController>(SignalsController);
@@ -16,3 +18,4 @@ describe('SignalsController', () => {
     expect(controller).toBeDefined();
   });
 });
+

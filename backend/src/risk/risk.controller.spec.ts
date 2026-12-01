@@ -1,3 +1,4 @@
+﻿import { RiskService } from './risk.service.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { RiskController } from './risk.controller.js';
 
@@ -7,6 +8,7 @@ describe('RiskController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [RiskController],
+      providers: [{ provide: RiskService, useValue: {} },],
     }).compile();
 
     controller = module.get<RiskController>(RiskController);
@@ -16,3 +18,4 @@ describe('RiskController', () => {
     expect(controller).toBeDefined();
   });
 });
+

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "column.public.Trade.pointValue",
+    "label": "Add column \"pointValue\" to \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pointValue",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pointValue\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "pointValue"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"pointValue\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pointValue\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD COLUMN \"pointValue\" float8 DEFAULT 20 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pointValue\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "pointValue"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"pointValue\" on \"Trade\""
+        }
+      },
+      {
+        "description": "verify column \"pointValue\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "pointValue",
+          "double precision"
+        ]
+      },
+      {
+        "description": "verify column \"pointValue\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "pointValue",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Trade.signalId",
+    "label": "Add column \"signalId\" to \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "signalId",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"signalId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "signalId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"signalId\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"signalId\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD COLUMN \"signalId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"signalId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "signalId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"signalId\" on \"Trade\""
+        }
+      },
+      {
+        "description": "verify column \"signalId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "signalId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Trade.Trade_signalId_key",
+    "label": "Add unique constraint on \"Trade\" (signalId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Trade_signalId_key",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Trade_signalId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Trade_signalId_key",
+          "public",
+          "\"public\".\"Trade\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Trade_signalId_key\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Trade_signalId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD CONSTRAINT \"Trade_signalId_key\" UNIQUE (\"signalId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Trade_signalId_key\" exists on (signalId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Trade_signalId_key",
+          "public",
+          "\"public\".\"Trade\"",
+          "u",
+          "[\"signalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Trade.Trade_signalId_fkey",
+    "label": "Add foreign key \"Trade_signalId_fkey\" on \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Trade_signalId_fkey",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Trade_signalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Trade_signalId_fkey",
+          "public",
+          "\"public\".\"Trade\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Trade_signalId_fkey\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Trade_signalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\"\nADD CONSTRAINT \"Trade_signalId_fkey\"\nFOREIGN KEY (\"signalId\")\nREFERENCES \"public\".\"Signal\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Trade_signalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Trade_signalId_fkey",
+          "public",
+          "\"public\".\"Trade\"",
+          "f",
+          "[\"signalId\"]",
+          "\"public\".\"Signal\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

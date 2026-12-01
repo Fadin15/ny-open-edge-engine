@@ -258,6 +258,22 @@
                   "model": "TradingAccount",
                   "namespace": "public"
                 }
+              },
+              "trade": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "signalId"
+                  ]
+                },
+                "to": {
+                  "model": "Trade",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -364,10 +380,24 @@
                   "kind": "scalar"
                 }
               },
+              "pointValue": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "quantity": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "signalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -416,6 +446,22 @@
                   "model": "TradingAccount",
                   "namespace": "public"
                 }
+              },
+              "signal": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "signalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Signal",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -444,8 +490,14 @@
                 "pnl": {
                   "column": "pnl"
                 },
+                "pointValue": {
+                  "column": "pointValue"
+                },
                 "quantity": {
                   "column": "quantity"
+                },
+                "signalId": {
+                  "column": "signalId"
                 },
                 "status": {
                   "column": "status"
@@ -897,10 +949,24 @@
                   "dataType": "pg/float8",
                   "nullable": true
                 },
+                "pointValue": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 20
+                  },
+                  "nullable": false
+                },
                 "quantity": {
                   "codecId": "pg/float8@1",
                   "dataType": "pg/float8",
                   "nullable": false
+                },
+                "signalId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -946,6 +1012,27 @@
                     "namespaceId": "public",
                     "tableName": "TradingAccount"
                   }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "signalId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "signalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Trade"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Signal"
+                  }
                 }
               ],
               "indexes": [
@@ -981,7 +1068,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "signalId"
+                  ]
+                }
+              ]
             },
             "TradingAccount": {
               "columns": {
@@ -1065,7 +1158,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1935a8bc51c332dc907e67a04985a0d3dd13ffdb67774893bfc14f670c3c62ba"
+    "storageHash": "34f9718d5ddba0caa7b51290e885264aff7df727aee25d470d299d603dc38619"
   },
   "execution": {
     "executionHash": "8687fe217d6a1c98dcda03b786b9a6a5605e59b600f082c6ef70ade14de7aa60",

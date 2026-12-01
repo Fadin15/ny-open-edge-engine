@@ -5,6 +5,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 
+import { getTradingDate } from '../common/trading-date.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { InitializeRiskDto } from './dto/initialize-risk.dto.js';
 
@@ -12,15 +13,7 @@ import { InitializeRiskDto } from './dto/initialize-risk.dto.js';
 export class RiskService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private today() {
-    const now = new Date();
-
-    return new Date(Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth(),
-      now.getUTCDate(),
-    ));
-  }
+  private today() { return getTradingDate(); }
 
   async initialize(dto: InitializeRiskDto) {
     const account = await this.prisma.db.orm.public.TradingAccount
