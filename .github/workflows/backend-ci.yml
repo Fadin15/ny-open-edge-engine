@@ -1,0 +1,31 @@
+name: Backend CI
+on:
+  push:
+    branches: [main, improvement/backend-hardening]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql://test:test@127.0.0.1:5432/edge_engine_test
+      MFP_API_BASE_URL: https://example.invalid
+      MFP_API_KEY: test-only
+      MFP_DEFAULT_ACCOUNT_ID: test-account
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand
