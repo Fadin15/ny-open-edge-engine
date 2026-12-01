@@ -1,3 +1,5 @@
+﻿import { RiskService } from '../risk/risk.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SignalsService } from './signals.service.js';
 
@@ -6,7 +8,7 @@ describe('SignalsService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [SignalsService],
+      providers: [{ provide: RiskService, useValue: {} },{ provide: PrismaService, useValue: {} },SignalsService],
     }).compile();
 
     service = module.get<SignalsService>(SignalsService);
@@ -16,3 +18,5 @@ describe('SignalsService', () => {
     expect(service).toBeDefined();
   });
 });
+
+

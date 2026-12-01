@@ -1,3 +1,4 @@
+﻿import { TradesService } from './trades.service.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TradesController } from './trades.controller.js';
 
@@ -7,6 +8,7 @@ describe('TradesController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TradesController],
+      providers: [{ provide: TradesService, useValue: {} },],
     }).compile();
 
     controller = module.get<TradesController>(TradesController);
@@ -16,3 +18,4 @@ describe('TradesController', () => {
     expect(controller).toBeDefined();
   });
 });
+
