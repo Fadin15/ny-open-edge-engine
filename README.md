@@ -102,7 +102,7 @@ TradingAccount owns Signals, Trades and RiskStates. A Trade can reference one un
 
 ## Limitations and safety
 
-This is a development prototype, not a live trading service. Local trade records are not broker fills. The current risk model is based on realised P&L and starting balance, not a complete prop-firm trailing drawdown or live equity model. The trading-date helper is not an exchange holiday calendar. Financial fields currently use floating-point values. Authentication and public deployment safeguards require further work. Do not expose the API publicly or use live credentials. No profitability or account-rule compliance is guaranteed.
+This is a development prototype, not a live trading service. Local trade records are not broker fills. The current risk model is based on realised P&L and starting balance, not a complete prop-firm trailing drawdown or live equity model. The trading-date helper is not an exchange holiday calendar. Financial fields currently use floating-point values. The running API requires a shared API key and binds to loopback; multi-user authorization and public deployment safeguards require further work. Do not expose the API publicly or use live credentials. No profitability or account-rule compliance is guaranteed.
 
 ## Author
 
