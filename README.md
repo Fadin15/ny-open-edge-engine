@@ -1,106 +1,109 @@
 # NY Open Edge Engine
 
-**Rule-Based Trading Automation & Prop-Firm Risk Management**
+**Risk-first trading automation backend for the New York market session**
 
-NY Open Edge Engine is a proposed trading platform focused on a configurable NQ strategy around the 9:30 AM New York market session. It combines a strategy engine with independent risk checks and, subject to supported instruments and API permissions, MyFundedPerps integration.
+[![Backend CI](https://github.com/Fadin15/ny-open-edge-engine/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Fadin15/ny-open-edge-engine/actions/workflows/backend-ci.yml)
 
-## Project status
+A TypeScript backend prototype designed for the MyFundedPerps builder ecosystem. The project separates trading signals, account risk checks and simulated trade records so that strategy development can proceed independently of external order execution.
 
-**Idea / pre-prototype.** The application, strategy implementation, API integration, and backtesting engine are not yet built. This repository documents the proposal and intended development plan.
+## Current status
 
-## Problem
+**Backend prototype — active development.** Account management, signal approval, risk validation and local trade lifecycle are implemented. External account and market retrieval is available through an API adapter; automated strategy detection, live market streaming and broker order submission are not implemented.
 
-Prop-firm traders must manage execution discipline alongside daily loss limits, drawdown rules, position sizing, and open-position risk. Manual calculations and fragmented tools can make it harder to consistently check risk before placing a trade.
+## Implemented capabilities
 
-The project aims to bring strategy signals, pre-trade risk validation, account monitoring, and trade analytics into one workflow.
+- Trading account CRUD and provider account identifiers.
+- Signal lifecycle: pending, approved, rejected and executed (local trade record).
+- Daily risk state, loss limits, starting-balance drawdown checks and account locking.
+- Pre-trade validation of active accounts, approved signals, stop/target placement, tick prices and aggregate open-position risk.
+- Serializable transactions for opening and closing local trades; unique signal-to-trade association.
+- Realised P&L and risk-state updates when a trade closes.
+- New York trading-date convention with an 18:00 local rollover.
+- MyFundedPerps REST adapter for account and market retrieval.
+- DTO validation, unit tests and GitHub Actions build/test workflow.
 
-## Proposed features
+## Architecture
 
-- Configurable 9:30 AM New York session strategy.
-- NQ market-data ingestion, subject to provider and instrument availability.
-- One-minute signal processing.
-- Fair Value Gap (FVG) detection after the strategy rules are formally specified.
-- Position sizing and pre-trade risk validation.
-- Daily loss and drawdown monitoring.
-- Stop-loss and take-profit management.
-- MyFundedPerps API integration, subject to sandbox access and API support.
-- Historical backtesting with fees and slippage assumptions.
-- Performance analytics, including expectancy, profit factor, and maximum drawdown.
-
-## Proposed technology
-
-- Backend: NestJS
-- Language: TypeScript
-- Database: PostgreSQL
-- ORM: Prisma
-- Frontend (planned): Next.js
-- Integration (planned): MyFundedPerps REST API
-- Real-time updates (planned): WebSocket
-- Local development: Docker
-
-## Proposed architecture
-
-```text
-MyFundedPerps API / Market Data Provider
-                  |
-                  v
-       Market & Account Integration
-                  |
-                  v
-           NestJS Application
-          /        |          \
-         v         v           v
-   Strategy     Risk Engine   Execution
-    Engine       & Validation  Adapter
-         \         |           /
-                  v
-             PostgreSQL
-                  |
-                  v
-          Next.js Dashboard
+```mermaid
+flowchart TD
+    Client[REST API client] --> Accounts[Accounts module]
+    Client --> Signals[Signals module]
+    Client --> Trades[Trades module]
+    Client --> Risk[Risk module]
+    Client --> MFP[MyFundedPerps adapter]
+    Signals --> Risk
+    Trades --> Checks[Instrument and exposure checks]
+    Checks --> DB[(PostgreSQL)]
+    Accounts --> DB
+    Signals --> DB
+    Risk --> DB
+    Trades --> DB
+    MFP --> Provider[Provider account and market API]
 ```
 
-## Development roadmap
+The backend is a modular monolith. The trade service rechecks risk inside its database transaction rather than relying solely on earlier signal approval.
 
-### Phase 1 — Foundation
-- Set up NestJS, TypeScript, PostgreSQL, and Prisma.
-- Verify sandbox access and supported API endpoints.
-- Retrieve test account and market information.
+## Supported local instrument specifications
 
-### Phase 2 — Risk engine
-- Implement configurable risk limits.
-- Calculate position size from entry, stop distance, and risk budget.
-- Validate proposed orders before submission.
-- Monitor daily loss and drawdown using the account's actual rule definitions.
+| Symbol | Point value | Tick size |
+|---|---:|---:|
+| NQ | $20 | 0.25 |
+| MNQ | $2 | 0.25 |
 
-### Phase 3 — Strategy and research
-- Formalize the user's 9:30 NY setup into unambiguous rules.
-- Implement signal detection.
-- Build historical tests with realistic costs and slippage.
-- Evaluate out-of-sample performance before considering automation.
+These are internal futures specifications, not a claim that MyFundedPerps offers these exact symbols. Provider instrument mapping (including NAS100 where applicable) must be verified separately.
 
-### Phase 4 — Sandbox execution
-- Implement order lifecycle handling.
-- Add safeguards for duplicate orders, stale data, API failures, and disconnects.
-- Test stop-loss and take-profit behavior in sandbox.
+## Trade workflow
 
-### Phase 5 — Dashboard and reporting
-- Show account status, risk utilization, positions, and trade history.
-- Report expectancy, profit factor, win rate, and drawdown.
+1. Create a local account and initialise its daily risk state.
+2. Submit a signal with direction, entry, stop and optional target.
+3. Approve the signal after account risk checks.
+4. Open a local trade using a positive integer quantity. The service checks existing exposure plus proposed stop-based risk against remaining allowance.
+5. Close the trade with a valid exit price. The service calculates gross realised P&L and updates account risk state in the same transaction.
 
-## Risk and reliability principles
+P&L = signed price difference × quantity × point value. Fees and slippage are not currently included.
 
-- The risk engine must be independent of the strategy signal generator.
-- No order should be submitted unless required risk checks pass.
-- API policy responses are not a guarantee of order acceptance or account-rule compliance.
-- Fail closed when account state or market data is stale or unavailable.
-- Use sandbox testing before any live integration.
-- Do not claim profitability until supported by reproducible testing.
+## Technology stack
 
-## Current limitations
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js 24 (CI), TypeScript, ESM |
+| API | NestJS 12, class-validator, Axios |
+| Persistence | PostgreSQL 16, Prisma 8 RC contract-based ORM |
+| Development | Docker Compose, npm |
+| Quality | Jest, Oxlint, Prettier, GitHub Actions |
 
-This is a proposal, not a functioning trading application. The exact FVG strategy rules have not yet been documented. Instrument availability, market-data access, API permissions, and applicable prop-firm rules must be verified before implementation.
+## Getting started
 
-## Disclaimer
+See the [backend developer guide](backend/README.md) for environment variables, database setup, API endpoints and verification commands. Use a disposable local database and sandbox-only API credentials.
 
-No profitability or payout claims are made. Trading involves risk. Historical results do not guarantee future performance.
+## Data model
+
+TradingAccount owns Signals, Trades and RiskStates. A Trade can reference one unique Signal. RiskState has a unique account/date pair. The source of truth is the [Prisma contract](backend/src/prisma/contract.prisma).
+
+## Dashboard concept
+
+![Planned dashboard mockup](dashboard-mockup.png)
+
+*Design concept only; the frontend has not been implemented.*
+
+## Roadmap
+
+- [x] Backend foundation and database contract
+- [x] Account, signal and local trade lifecycle
+- [x] Risk checks and instrument validation
+- [x] Provider account/market adapter and backend CI
+- [ ] Provider symbol mapping and multi-instrument expansion
+- [ ] Formalise 9:30 New York first-presented FVG strategy rules
+- [ ] Market data ingestion and WebSocket integration
+- [ ] Historical replay and backtesting with costs
+- [ ] Sandbox order execution, reconciliation and idempotency
+- [ ] Authentication, integration tests and deployment hardening
+- [ ] Dashboard and reporting
+
+## Limitations and safety
+
+This is a development prototype, not a live trading service. Local trade records are not broker fills. The current risk model is based on realised P&L and starting balance, not a complete prop-firm trailing drawdown or live equity model. The trading-date helper is not an exchange holiday calendar. Financial fields currently use floating-point values. Authentication and public deployment safeguards require further work. Do not expose the API publicly or use live credentials. No profitability or account-rule compliance is guaranteed.
+
+## Author
+
+[Fadin Ahammed KC](https://github.com/Fadin15)
