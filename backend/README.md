@@ -9,13 +9,15 @@ Requirements: Node.js 24 (matching CI), npm, Docker Compose and PostgreSQL 15+ (
 From the repository root, start the local database:
 
 ```bash
+cp .env.example .env
+# Set POSTGRES_PASSWORD in the root .env first.
 docker compose up -d
 cd backend
 npm ci
 cp .env.example .env
 ```
 
-On PowerShell, use `Copy-Item .env.example .env`. Configure the environment before starting the API. Match DATABASE_URL to your local database credentials; change the Compose development password before use and restrict database access to your local machine.
+Use separate root and backend .env files. On PowerShell, use `Copy-Item .env.example .env`. Configure the environment before starting the API. Match DATABASE_URL to your local database credentials; set the Compose password before use; existing database volumes retain their original password and restrict database access to your local machine.
 
 | Variable | Purpose |
 |---|---|
@@ -23,6 +25,7 @@ On PowerShell, use `Copy-Item .env.example .env`. Configure the environment befo
 | MFP_API_BASE_URL | Provider sandbox API base URL |
 | MFP_API_KEY | Sandbox bearer token |
 | MFP_DEFAULT_ACCOUNT_ID | Default external account identifier |
+| EDGE_API_KEY | Local API authentication secret (at least 32 characters) |
 | PORT | Optional HTTP port; defaults to 3001 |
 
 The provider adapter requires a base URL and key at startup. Never commit actual credentials.
@@ -44,7 +47,7 @@ npm run start:dev
 
 ## API reference
 
-Base URL: http://localhost:3001
+Base URL: http://localhost:3001. All requests to the running server require the x-api-key header. The server binds to loopback only.
 
 | Method | Path | Purpose |
 |---|---|---|
