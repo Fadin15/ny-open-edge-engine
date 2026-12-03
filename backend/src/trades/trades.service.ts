@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { OpenTradeDto } from './dto/open-trade.dto.js';
 import { CloseTradeDto } from './dto/close-trade.dto.js';
 import { getMarketSpec, isValidTick, validateTradePrices, calculatePnl } from '../common/market-specs.js';
+import { simulationFloor } from '../risk/account-floor.js';
 import { getTradingDate } from '../common/trading-date.js';
 
 @Injectable()
@@ -31,7 +32,9 @@ export class TradesService {
         throw new BadRequestException('Invalid tick price');
       const risk = await orm.RiskState.where({ accountId: signal.accountId, tradingDate: getTradingDate() }).first();
       if (!risk) throw new BadRequestException('Risk state not initialized');
-      const remaining = Math.min(risk.dailyLossLimit + risk.dailyPnL, risk.currentBalance - risk.startingBalance + risk.maxDrawdown);
+      const history = await orm.RiskState.where({ accountId: signal.accountId }).all();
+      const floor = simulationFloor(history, risk.startingBalance, risk.maxDrawdown);
+      const remaining = Math.min(risk.dailyLossLimit + risk.dailyPnL, risk.currentBalance - floor);
       if (risk.isLocked || remaining <= 0) {
         await orm.RiskState.where({ id: risk.id }).update({ isLocked: true });
         return { blocked: true as const };
@@ -66,13 +69,15 @@ export class TradesService {
         throw new BadRequestException('Invalid exit price');
       const risk = await orm.RiskState.where({ accountId: trade.accountId, tradingDate: getTradingDate() }).first();
       if (!risk) throw new BadRequestException('Risk state not initialized');
+      const history = await orm.RiskState.where({ accountId: trade.accountId }).all();
+      const floor = simulationFloor(history, risk.startingBalance, risk.maxDrawdown);
       const pnl = calculatePnl(trade.direction, trade.entryPrice, dto.exitPrice, trade.quantity, trade.pointValue);
       const dailyPnL = risk.dailyPnL + pnl;
       const currentBalance = risk.currentBalance + pnl;
       const closed = await orm.Trade.where({ id }).update({ exitPrice: dto.exitPrice, pnl, status: 'CLOSED', exitTime: new Date() });
       await orm.RiskState.where({ id: risk.id }).update({
         dailyPnL, currentBalance,
-        isLocked: risk.isLocked || dailyPnL <= -risk.dailyLossLimit || currentBalance <= risk.startingBalance - risk.maxDrawdown,
+        isLocked: risk.isLocked || dailyPnL <= -risk.dailyLossLimit || currentBalance <= floor,
       });
       return closed;
     }, { isolationLevel: 'Serializable' });
