@@ -27,6 +27,13 @@
         "models": {
           "RiskState": {
             "fields": {
+              "accountEquityFloor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "accountId": {
                 "nullable": false,
                 "type": {
@@ -124,6 +131,9 @@
             },
             "storage": {
               "fields": {
+                "accountEquityFloor": {
+                  "column": "accountEquityFloor"
+                },
                 "accountId": {
                   "column": "accountId"
                 },
@@ -196,6 +206,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "marketId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -293,6 +310,9 @@
                 "id": {
                   "column": "id"
                 },
+                "marketId": {
+                  "column": "marketId"
+                },
                 "rejectionReason": {
                   "column": "rejectionReason"
                 },
@@ -325,6 +345,13 @@
                   "kind": "scalar"
                 }
               },
+              "contractSize": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "direction": {
                 "nullable": false,
                 "type": {
@@ -349,6 +376,13 @@
                   }
                 }
               },
+              "executionMode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "exitPrice": {
                 "nullable": true,
                 "type": {
@@ -370,6 +404,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "marketId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -401,6 +442,13 @@
                   "kind": "scalar"
                 }
               },
+              "sizeStep": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -423,6 +471,13 @@
                 }
               },
               "takeProfit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "tickSize": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/float8@1",
@@ -469,6 +524,9 @@
                 "accountId": {
                   "column": "accountId"
                 },
+                "contractSize": {
+                  "column": "contractSize"
+                },
                 "direction": {
                   "column": "direction"
                 },
@@ -478,6 +536,9 @@
                 "entryTime": {
                   "column": "entryTime"
                 },
+                "executionMode": {
+                  "column": "executionMode"
+                },
                 "exitPrice": {
                   "column": "exitPrice"
                 },
@@ -486,6 +547,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "marketId": {
+                  "column": "marketId"
                 },
                 "pnl": {
                   "column": "pnl"
@@ -499,6 +563,9 @@
                 "signalId": {
                   "column": "signalId"
                 },
+                "sizeStep": {
+                  "column": "sizeStep"
+                },
                 "status": {
                   "column": "status"
                 },
@@ -510,6 +577,9 @@
                 },
                 "takeProfit": {
                   "column": "takeProfit"
+                },
+                "tickSize": {
+                  "column": "tickSize"
                 }
               },
               "namespaceId": "public",
@@ -647,6 +717,11 @@
           "table": {
             "RiskState": {
               "columns": {
+                "accountEquityFloor": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
                 "accountId": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -803,6 +878,11 @@
                   },
                   "nullable": false
                 },
+                "marketId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "rejectionReason": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -900,6 +980,11 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "contractSize": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
                 "direction": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -922,6 +1007,15 @@
                     "precision": 3
                   }
                 },
+                "executionMode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "SIMULATION"
+                  },
+                  "nullable": false
+                },
                 "exitPrice": {
                   "codecId": "pg/float8@1",
                   "dataType": "pg/float8",
@@ -943,6 +1037,11 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "marketId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "pnl": {
                   "codecId": "pg/float8@1",
@@ -968,6 +1067,11 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "sizeStep": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
                 "status": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -988,6 +1092,11 @@
                   "nullable": false
                 },
                 "takeProfit": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "tickSize": {
                   "codecId": "pg/float8@1",
                   "dataType": "pg/float8",
                   "nullable": true
@@ -1158,7 +1267,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "34f9718d5ddba0caa7b51290e885264aff7df727aee25d470d299d603dc38619"
+    "storageHash": "0ab7906b7ed6cc6bf72f063e720c00cf87ff3300457f44ae297182bd85e90c9b"
   },
   "execution": {
     "executionHash": "8687fe217d6a1c98dcda03b786b9a6a5605e59b600f082c6ef70ade14de7aa60",

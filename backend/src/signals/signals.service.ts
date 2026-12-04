@@ -5,7 +5,9 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 
-import { getMarketSpec, isValidTick, validateTradePrices } from '../common/market-specs.js';
+import { validateTradePrices } from '../common/market-specs.js';
+import { InstrumentsService } from '../instruments/instruments.service.js';
+import { simulationSpec, aligned } from '../instruments/simulation-spec.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RiskService } from '../risk/risk.service.js';
 import { CreateSignalDto } from './dto/create-signal.dto.js';
@@ -15,6 +17,7 @@ export class SignalsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly riskService: RiskService,
+    private readonly instruments: InstrumentsService,
   ) {}
 
   async create(dto: CreateSignalDto) {
@@ -28,16 +31,18 @@ export class SignalsService {
       throw new BadRequestException('Account is not active');
     }
 
-    const spec = getMarketSpec(dto.symbol);
+    const market = dto.marketId ? await this.instruments.findOne(dto.marketId) : null;
+    const spec = simulationSpec(dto.symbol, market);
     if (dto.entryPrice == null || dto.stopLoss == null)
       throw new BadRequestException('Entry and stop loss are required');
     validateTradePrices(dto.direction, dto.entryPrice, dto.stopLoss, dto.takeProfit ?? null);
-    if (![dto.entryPrice, dto.stopLoss, ...(dto.takeProfit == null ? [] : [dto.takeProfit])].every(p => isValidTick(p, spec.tickSize)))
+    if (![dto.entryPrice, dto.stopLoss, ...(dto.takeProfit == null ? [] : [dto.takeProfit])].every(p => aligned(p, spec.tickSize)))
       throw new BadRequestException('Invalid tick price');
 
     return this.prisma.db.orm.public.Signal.create({
       accountId: dto.accountId,
-      symbol: dto.symbol.toUpperCase(),
+      symbol: market?.symbol ?? dto.symbol.toUpperCase(),
+      marketId: market?.marketId ?? null,
       direction: dto.direction,
       setup: dto.setup,
       entryPrice: dto.entryPrice ?? null,

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'34f9718d5ddba0caa7b51290e885264aff7df727aee25d470d299d603dc38619'>;
+  StorageHashBase<'0ab7906b7ed6cc6bf72f063e720c00cf87ff3300457f44ae297182bd85e90c9b'>;
 export type ExecutionHash =
   ExecutionHashBase<'8687fe217d6a1c98dcda03b786b9a6a5605e59b600f082c6ef70ade14de7aa60'>;
 export type ProfileHash =
@@ -305,6 +305,7 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 
 export namespace Models {
   export type public_RiskState = {
+    accountEquityFloor: FieldOutputTypes['public']['RiskState']['accountEquityFloor'];
     accountId: FieldOutputTypes['public']['RiskState']['accountId'];
     currentBalance: FieldOutputTypes['public']['RiskState']['currentBalance'];
     dailyLossLimit: FieldOutputTypes['public']['RiskState']['dailyLossLimit'];
@@ -324,6 +325,7 @@ export namespace Models {
     direction: FieldOutputTypes['public']['Signal']['direction'];
     entryPrice: FieldOutputTypes['public']['Signal']['entryPrice'];
     id: FieldOutputTypes['public']['Signal']['id'];
+    marketId: FieldOutputTypes['public']['Signal']['marketId'];
     rejectionReason: FieldOutputTypes['public']['Signal']['rejectionReason'];
     setup: FieldOutputTypes['public']['Signal']['setup'];
     status: FieldOutputTypes['public']['Signal']['status'];
@@ -336,20 +338,25 @@ export namespace Models {
   };
   export type public_Trade = {
     accountId: FieldOutputTypes['public']['Trade']['accountId'];
+    contractSize: FieldOutputTypes['public']['Trade']['contractSize'];
     direction: FieldOutputTypes['public']['Trade']['direction'];
     entryPrice: FieldOutputTypes['public']['Trade']['entryPrice'];
     entryTime: FieldOutputTypes['public']['Trade']['entryTime'];
+    executionMode: FieldOutputTypes['public']['Trade']['executionMode'];
     exitPrice: FieldOutputTypes['public']['Trade']['exitPrice'];
     exitTime: FieldOutputTypes['public']['Trade']['exitTime'];
     id: FieldOutputTypes['public']['Trade']['id'];
+    marketId: FieldOutputTypes['public']['Trade']['marketId'];
     pnl: FieldOutputTypes['public']['Trade']['pnl'];
     pointValue: FieldOutputTypes['public']['Trade']['pointValue'];
     quantity: FieldOutputTypes['public']['Trade']['quantity'];
     signalId: FieldOutputTypes['public']['Trade']['signalId'];
+    sizeStep: FieldOutputTypes['public']['Trade']['sizeStep'];
     status: FieldOutputTypes['public']['Trade']['status'];
     stopLoss: FieldOutputTypes['public']['Trade']['stopLoss'];
     symbol: FieldOutputTypes['public']['Trade']['symbol'];
     takeProfit: FieldOutputTypes['public']['Trade']['takeProfit'];
+    tickSize: FieldOutputTypes['public']['Trade']['tickSize'];
     account: public_TradingAccount;
     signal: public_Signal | null;
     readonly [RelationKeys]?: 'account' | 'signal';
@@ -397,6 +404,12 @@ type ContractBase = Omit<
           readonly table: {
             readonly RiskState: {
               columns: {
+                readonly accountEquityFloor: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly accountId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -536,6 +549,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly marketId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly rejectionReason: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -622,6 +641,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly contractSize: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly direction: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -640,6 +665,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly executionMode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'SIMULATION'>;
+                  };
                   readonly many: false;
                 };
                 readonly exitPrice: {
@@ -663,6 +698,12 @@ type ContractBase = Omit<
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
                   };
+                  readonly many: false;
+                };
+                readonly marketId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly pnl: {
@@ -693,6 +734,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly sizeStep: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly status: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -716,6 +763,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly takeProfit: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tickSize: {
                   readonly dataType: 'pg/float8';
                   readonly codecId: 'pg/float8@1';
                   readonly nullable: true;
@@ -861,6 +914,10 @@ type ContractBase = Omit<
         readonly models: {
           readonly RiskState: {
             readonly fields: {
+              readonly accountEquityFloor: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
               readonly accountId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -928,6 +985,7 @@ type ContractBase = Omit<
               readonly table: 'RiskState';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly accountEquityFloor: { readonly column: 'accountEquityFloor' };
                 readonly accountId: { readonly column: 'accountId' };
                 readonly currentBalance: { readonly column: 'currentBalance' };
                 readonly dailyLossLimit: { readonly column: 'dailyLossLimit' };
@@ -966,6 +1024,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly marketId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly rejectionReason: {
                 readonly nullable: true;
@@ -1027,6 +1089,7 @@ type ContractBase = Omit<
                 readonly direction: { readonly column: 'direction' };
                 readonly entryPrice: { readonly column: 'entryPrice' };
                 readonly id: { readonly column: 'id' };
+                readonly marketId: { readonly column: 'marketId' };
                 readonly rejectionReason: { readonly column: 'rejectionReason' };
                 readonly setup: { readonly column: 'setup' };
                 readonly status: { readonly column: 'status' };
@@ -1041,6 +1104,10 @@ type ContractBase = Omit<
               readonly accountId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly contractSize: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
               readonly direction: {
                 readonly nullable: false;
@@ -1058,6 +1125,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly executionMode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly exitPrice: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
@@ -1073,6 +1144,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly marketId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly pnl: {
                 readonly nullable: true;
@@ -1090,6 +1165,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly sizeStep: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1103,6 +1182,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly takeProfit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly tickSize: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
@@ -1138,20 +1221,25 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly accountId: { readonly column: 'accountId' };
+                readonly contractSize: { readonly column: 'contractSize' };
                 readonly direction: { readonly column: 'direction' };
                 readonly entryPrice: { readonly column: 'entryPrice' };
                 readonly entryTime: { readonly column: 'entryTime' };
+                readonly executionMode: { readonly column: 'executionMode' };
                 readonly exitPrice: { readonly column: 'exitPrice' };
                 readonly exitTime: { readonly column: 'exitTime' };
                 readonly id: { readonly column: 'id' };
+                readonly marketId: { readonly column: 'marketId' };
                 readonly pnl: { readonly column: 'pnl' };
                 readonly pointValue: { readonly column: 'pointValue' };
                 readonly quantity: { readonly column: 'quantity' };
                 readonly signalId: { readonly column: 'signalId' };
+                readonly sizeStep: { readonly column: 'sizeStep' };
                 readonly status: { readonly column: 'status' };
                 readonly stopLoss: { readonly column: 'stopLoss' };
                 readonly symbol: { readonly column: 'symbol' };
                 readonly takeProfit: { readonly column: 'takeProfit' };
+                readonly tickSize: { readonly column: 'tickSize' };
               };
             };
           };

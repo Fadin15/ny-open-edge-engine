@@ -5,6 +5,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 
+import { simulationFloor } from './account-floor.js';
 import { getTradingDate } from '../common/trading-date.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { InitializeRiskDto } from './dto/initialize-risk.dto.js';
@@ -34,6 +35,11 @@ export class RiskService {
       throw new ConflictException('Risk state already initialized today');
     }
 
+    const floor = simulationFloor(existing, dto.startingBalance, dto.maxDrawdown);
+    const latest = [...existing].sort((a,b)=>b.tradingDate.getTime()-a.tradingDate.getTime())[0];
+    if (latest && (latest.currentBalance !== dto.startingBalance || latest.maxDrawdown !== dto.maxDrawdown)) {
+      throw new ConflictException('Starting balance and drawdown must match previous simulation state');
+    }
     return this.prisma.db.orm.public.RiskState.create({
       accountId: dto.accountId,
       tradingDate,
@@ -42,7 +48,8 @@ export class RiskService {
       dailyPnL: 0,
       dailyLossLimit: dto.dailyLossLimit,
       maxDrawdown: dto.maxDrawdown,
-      isLocked: false,
+      accountEquityFloor: floor,
+      isLocked: dto.startingBalance <= floor,
     });
   }
 
@@ -67,6 +74,8 @@ export class RiskService {
   async checkAccount(accountId: number) {
     const state = await this.getToday(accountId);
 
+    const history = await this.prisma.db.orm.public.RiskState.where({ accountId }).all();
+    const floor = state.accountEquityFloor ?? simulationFloor(history, state.startingBalance, state.maxDrawdown);
     let reason: string | null = null;
 
     if (state.isLocked) {
@@ -74,7 +83,7 @@ export class RiskService {
     } else if (state.dailyPnL <= -state.dailyLossLimit) {
       reason = 'Daily loss limit breached';
     } else if (
-      state.currentBalance <= state.startingBalance - state.maxDrawdown
+      state.currentBalance <= floor
     ) {
       reason = 'Maximum drawdown breached';
     }
@@ -95,18 +104,21 @@ export class RiskService {
   async applyRealizedPnl(accountId: number, pnl: number) {
     const state = await this.getToday(accountId);
 
+    const history = await this.prisma.db.orm.public.RiskState.where({ accountId }).all();
+    const floor = state.accountEquityFloor ?? simulationFloor(history, state.startingBalance, state.maxDrawdown);
     const dailyPnL = state.dailyPnL + pnl;
     const currentBalance = state.currentBalance + pnl;
 
     const breached =
       dailyPnL <= -state.dailyLossLimit ||
-      currentBalance <= state.startingBalance - state.maxDrawdown;
+      currentBalance <= floor;
 
     return this.prisma.db.orm.public.RiskState
       .where({ id: state.id })
       .update({
         dailyPnL,
         currentBalance,
+        accountEquityFloor: floor,
         isLocked: state.isLocked || breached,
       });
   }

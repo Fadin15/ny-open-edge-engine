@@ -1,0 +1,432 @@
+[
+  {
+    "id": "column.public.RiskState.accountEquityFloor",
+    "label": "Add column \"accountEquityFloor\" to \"RiskState\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "accountEquityFloor",
+        "table": "RiskState"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accountEquityFloor\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RiskState",
+          "accountEquityFloor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accountEquityFloor\" on \"RiskState\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"accountEquityFloor\"",
+        "sql": "ALTER TABLE \"public\".\"RiskState\" ADD COLUMN \"accountEquityFloor\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accountEquityFloor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RiskState",
+          "accountEquityFloor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accountEquityFloor\" on \"RiskState\""
+        }
+      },
+      {
+        "description": "verify column \"accountEquityFloor\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "RiskState",
+          "accountEquityFloor",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Signal.marketId",
+    "label": "Add column \"marketId\" to \"Signal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "marketId",
+        "table": "Signal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"marketId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Signal",
+          "marketId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"marketId\" on \"Signal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"marketId\"",
+        "sql": "ALTER TABLE \"public\".\"Signal\" ADD COLUMN \"marketId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"marketId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Signal",
+          "marketId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"marketId\" on \"Signal\""
+        }
+      },
+      {
+        "description": "verify column \"marketId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Signal",
+          "marketId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Trade.contractSize",
+    "label": "Add column \"contractSize\" to \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contractSize",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contractSize\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "contractSize"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contractSize\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"contractSize\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD COLUMN \"contractSize\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contractSize\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "contractSize"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contractSize\" on \"Trade\""
+        }
+      },
+      {
+        "description": "verify column \"contractSize\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "contractSize",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Trade.executionMode",
+    "label": "Add column \"executionMode\" to \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "executionMode",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"executionMode\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "executionMode"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"executionMode\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"executionMode\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD COLUMN \"executionMode\" text DEFAULT 'SIMULATION' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"executionMode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "executionMode"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"executionMode\" on \"Trade\""
+        }
+      },
+      {
+        "description": "verify column \"executionMode\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "executionMode",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"executionMode\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "executionMode",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Trade.marketId",
+    "label": "Add column \"marketId\" to \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "marketId",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"marketId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "marketId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"marketId\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"marketId\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD COLUMN \"marketId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"marketId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "marketId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"marketId\" on \"Trade\""
+        }
+      },
+      {
+        "description": "verify column \"marketId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "marketId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Trade.sizeStep",
+    "label": "Add column \"sizeStep\" to \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sizeStep",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sizeStep\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "sizeStep"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sizeStep\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sizeStep\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD COLUMN \"sizeStep\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sizeStep\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "sizeStep"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sizeStep\" on \"Trade\""
+        }
+      },
+      {
+        "description": "verify column \"sizeStep\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "sizeStep",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Trade.tickSize",
+    "label": "Add column \"tickSize\" to \"Trade\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tickSize",
+        "table": "Trade"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tickSize\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "tickSize"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tickSize\" on \"Trade\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tickSize\"",
+        "sql": "ALTER TABLE \"public\".\"Trade\" ADD COLUMN \"tickSize\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tickSize\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "tickSize"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tickSize\" on \"Trade\""
+        }
+      },
+      {
+        "description": "verify column \"tickSize\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Trade",
+          "tickSize",
+          "double precision"
+        ]
+      }
+    ]
+  }
+]
