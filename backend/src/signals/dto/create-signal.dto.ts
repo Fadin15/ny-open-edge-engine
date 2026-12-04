@@ -16,6 +16,10 @@ export class CreateSignalDto {
   @IsString()
   symbol!: string;
 
+  @IsOptional()
+  @IsString()
+  marketId?: string;
+
   @IsIn(['LONG', 'SHORT'])
   direction!: string;
 

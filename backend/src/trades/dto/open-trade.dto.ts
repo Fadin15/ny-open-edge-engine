@@ -7,6 +7,6 @@ export class OpenTradeDto {
   signalId!: number;
 
   @IsNumber()
-  @Min(0.01)
+  @Min(Number.MIN_VALUE)
   quantity!: number;
 }

@@ -48,6 +48,7 @@ export class RiskService {
       dailyPnL: 0,
       dailyLossLimit: dto.dailyLossLimit,
       maxDrawdown: dto.maxDrawdown,
+      accountEquityFloor: floor,
       isLocked: dto.startingBalance <= floor,
     });
   }
@@ -74,7 +75,7 @@ export class RiskService {
     const state = await this.getToday(accountId);
 
     const history = await this.prisma.db.orm.public.RiskState.where({ accountId }).all();
-    const floor = simulationFloor(history, state.startingBalance, state.maxDrawdown);
+    const floor = state.accountEquityFloor ?? simulationFloor(history, state.startingBalance, state.maxDrawdown);
     let reason: string | null = null;
 
     if (state.isLocked) {
@@ -104,7 +105,7 @@ export class RiskService {
     const state = await this.getToday(accountId);
 
     const history = await this.prisma.db.orm.public.RiskState.where({ accountId }).all();
-    const floor = simulationFloor(history, state.startingBalance, state.maxDrawdown);
+    const floor = state.accountEquityFloor ?? simulationFloor(history, state.startingBalance, state.maxDrawdown);
     const dailyPnL = state.dailyPnL + pnl;
     const currentBalance = state.currentBalance + pnl;
 
@@ -117,6 +118,7 @@ export class RiskService {
       .update({
         dailyPnL,
         currentBalance,
+        accountEquityFloor: floor,
         isLocked: state.isLocked || breached,
       });
   }
