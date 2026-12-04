@@ -1,126 +1,99 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NY Open Edge Engine — Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS 12 modular REST API using TypeScript ESM and the Prisma 8 RC contract-based ORM.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Local development
 
-## Description
+Requirements: Node.js 24 (matching CI), npm, Docker Compose and PostgreSQL 15+ (Compose uses 16).
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+From the repository root, start the local database:
 
 ```bash
-$ npm install
+cp .env.example .env
+# Set POSTGRES_PASSWORD in the root .env first.
+docker compose up -d
+cd backend
+npm ci
+cp .env.example .env
 ```
 
-## Compile and run the project
+Use separate root and backend .env files. On PowerShell, use `Copy-Item .env.example .env`. Configure the environment before starting the API. Match DATABASE_URL to your local database credentials; set the Compose password before use; existing database volumes retain their original password and restrict database access to your local machine.
+
+| Variable | Purpose |
+|---|---|
+| DATABASE_URL | PostgreSQL connection string |
+| MFP_API_BASE_URL | Provider sandbox API base URL |
+| MFP_API_KEY | Sandbox bearer token |
+| MFP_DEFAULT_ACCOUNT_ID | Default external account identifier |
+| EDGE_API_KEY | Local API authentication secret (at least 32 characters) |
+| PORT | Optional HTTP port; defaults to 3001 |
+
+The provider adapter requires a base URL and key at startup. Never commit actual credentials.
+
+## Database
+
+The project uses Prisma 8 RC commands, not the standard Prisma 7 client workflow. See [Prisma tooling notes](prisma-8.md).
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npx prisma contract emit
+npx prisma migration status
 ```
 
-## Run tests
+For a new disposable database, the bundled Prisma guide documents `npx prisma db init`. Review the migration status and installed CLI help before applying migrations to an existing database. Do not reset a database containing valuable records.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run start:dev
 ```
 
-## Deployment
+## API reference
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Base URL: http://localhost:3001. All requests to the running server require the x-api-key header. The server binds to loopback only.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /accounts | Create local account |
+| GET | /accounts | List local accounts |
+| GET | /accounts/:id | Retrieve account |
+| PATCH | /accounts/:id | Update account |
+| DELETE | /accounts/:id | Remove account |
+| POST | /risk/initialize | Initialise daily risk state |
+| GET | /risk/:accountId | Retrieve today's risk state |
+| GET | /risk/:accountId/check | Check risk limits |
+| POST | /signals | Create pending signal |
+| GET | /signals | List signals |
+| POST | /signals/:id/approve | Approve after risk check |
+| POST | /signals/:id/reject | Reject with reason |
+| POST | /trades/open | Open local trade from approved signal |
+| POST | /trades/:id/close | Close local trade and update risk |
+| GET | /trades | List trades |
+| GET | /trades/account/:accountId | List account trades |
+| GET | /mfp/accounts | Retrieve provider accounts |
+| GET | /mfp/account | Retrieve default provider account |
+| GET | /mfp/accounts/:id | Retrieve provider account |
+| GET | /mfp/markets | Retrieve provider markets |
+
+Request bodies are defined in the feature modules' DTO directories. Global validation rejects unexpected DTO properties.
+
+## Verification
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run build
+npm test -- --runInBand
+npm run lint
+npm run test:cov
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The [CI workflow](../.github/workflows/backend-ci.yml) installs dependencies, builds the backend and runs Jest with placeholder provider/database settings. Passing CI is not evidence of real provider connectivity or database integration testing.
 
-## Observability
+## Source layout
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+- `src/accounts`: local trading accounts
+- `src/risk`: daily risk state and account checks
+- `src/signals`: signal validation and lifecycle
+- `src/trades`: transactional local trade lifecycle
+- `src/mfp`: provider REST adapter
+- `src/common`: market specifications and trading-date helper
+- `src/prisma`: contract and database access
+- `migrations`: versioned database changes
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+See the [project overview](../README.md) for architecture, roadmap and limitations.
